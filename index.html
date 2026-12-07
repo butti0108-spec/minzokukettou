@@ -94,7 +94,7 @@ ul.tree li.dim>.node-btn{opacity:.35}
 .panel-head{padding:16px 18px 10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline}
 .panel-head h2{font-size:21px}
 .panel-head p{margin:0;font-size:13px;color:var(--muted)}
-.map-box{background:#174F4B;background:radial-gradient(ellipse at 50% 40%, #1B5E58, #123F3C);padding:6px}
+.map-box{background:#010208;background:radial-gradient(ellipse at 50% 40%, #0A1024, #010208 75%);padding:6px}
 .map-box svg{width:100%;height:auto;display:block}
 .map-tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
 .btn{border-radius:999px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;padding:8px 18px;cursor:pointer;font-weight:900;min-height:44px}
@@ -414,6 +414,8 @@ body.no-scroll{overflow:hidden}
       <div class="map-box">
         <div class="map-wrap" id="mapWrap">
         <svg id="worldMap" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界地図と選択中の民族の移動経路">
+          <defs><radialGradient id="oceanGrad" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#1B6FD1"/><stop offset="1" stop-color="#0B3D91"/></radialGradient></defs>
+          <rect x="0" y="0" width="1000" height="480" fill="url(#oceanGrad)"/>
           <!-- ocean graticule -->
           <g id="gratGroup" stroke="rgba(255,255,255,.14)" stroke-width="1">
             <path d="M0 120H1000M0 240H1000M0 360H1000"/>
@@ -1730,13 +1732,13 @@ function drawGlobe(){
   var cs={sP:Math.sin(phiR),cP:Math.cos(phiR),sL:Math.sin(lonR),cL:Math.cos(lonR),f:f};
   if(f>0.01){ /* 平らな海（全体表示の背景と同じ寄せ） */
     ctx.save(); ctx.globalAlpha=Math.min(1,f*1.5);
-    if(!globe._og){var og0=ctx.createRadialGradient(500,192,80,500,240,760); og0.addColorStop(0,"#1B5E58"); og0.addColorStop(1,"#123F3C"); globe._og=og0}
+    if(!globe._og){var og0=ctx.createRadialGradient(500,192,80,500,240,760); og0.addColorStop(0,"#1B6FD1"); og0.addColorStop(1,"#0B3D91"); globe._og=og0}
     ctx.fillStyle=globe._og; ctx.fillRect(W[0]-80,W[1]-80,W[2]+160,W[3]+160);
     ctx.restore();
   }
   if(f<0.99){ /* 地球儀の海の円盤 */
     ctx.save(); ctx.globalAlpha=1-f;
-    if(!globe._dg){var dg0=ctx.createRadialGradient(428,162,40,500,240,GLOBE_R); dg0.addColorStop(0,"#226E66"); dg0.addColorStop(.75,"#174F4B"); dg0.addColorStop(1,"#0F3532"); globe._dg=dg0}
+    if(!globe._dg){var dg0=ctx.createRadialGradient(428,162,40,500,240,GLOBE_R); dg0.addColorStop(0,"#3D8BFD"); dg0.addColorStop(.75,"#1565C0"); dg0.addColorStop(1,"#0A2E6E"); globe._dg=dg0}
     ctx.fillStyle=globe._dg;
     ctx.beginPath(); ctx.arc(500,240,GLOBE_R,0,Math.PI*2); ctx.fill();
     ctx.restore();
@@ -1792,7 +1794,7 @@ function drawGlobe(){
     ctx.fillStyle=globe._sg; ctx.fillRect(500-GLOBE_R,240-GLOBE_R,GLOBE_R*2,GLOBE_R*2);
     ctx.restore();
     ctx.beginPath(); ctx.arc(500,240,GLOBE_R,0,Math.PI*2);
-    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.strokeStyle="rgba(140,190,255,.55)"; ctx.lineWidth=1.2; ctx.stroke();
   }
   /* 実測用の公開状態（中心経度・状態・平らさ） */
   c.dataset.centerLon=normLon(globe.lon).toFixed(2);

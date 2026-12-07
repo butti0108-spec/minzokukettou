@@ -415,7 +415,9 @@ body.no-scroll{overflow:hidden}
         <div class="map-wrap" id="mapWrap">
         <svg id="worldMap" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界地図と選択中の民族の移動経路">
           <defs><radialGradient id="oceanGrad" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#1B6FD1"/><stop offset="1" stop-color="#0B3D91"/></radialGradient></defs>
-          <rect x="0" y="0" width="1000" height="480" fill="url(#oceanGrad)"/>
+          <rect id="oceanRect" x="0" y="0" width="1000" height="480" fill="url(#oceanGrad)"/>
+          <use href="#oceanRect" transform="translate(-1000 0)"/>
+          <use href="#oceanRect" transform="translate(1000 0)"/>
           <!-- ocean graticule -->
           <g id="gratGroup" stroke="rgba(255,255,255,.14)" stroke-width="1">
             <path d="M0 120H1000M0 240H1000M0 360H1000"/>
@@ -948,10 +950,10 @@ function renderMap(){
   var col=g.extinct?"#D8D2C4":"#BC5A28";
   var r2="";
   if(g.route2){
-    r2='<path d="'+pathFrom(g.route2)+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+    r2='<path id="activePath2" d="'+pathFrom(g.route2)+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
       +g.route2.map(function(p){var xy=ll(p[0],p[1]);return '<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="'+(3*zk).toFixed(2)+'" fill="#fff" stroke="'+col+'" stroke-width="1.8" stroke-opacity=".55" vector-effect="non-scaling-stroke"/>'}).join("");
   }
-  $("#activeRoute").innerHTML=r2+'<path id="activePath" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"'+(g.extinct?' stroke-dasharray="7 5" data-dash="7 5"':"")+'/>'+g.route.map(function(p){var xy=ll(p[0],p[1]);return '<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="'+(4.5*zk).toFixed(2)+'" fill="#fff" stroke="'+col+'" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'}).join("");
+  $("#activeRoute").innerHTML=r2+'<path id="activePath" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"'+(g.extinct?' stroke-dasharray="7 5" data-dash="7 5"':"")+'/>'+g.route.map(function(p){var xy=ll(p[0],p[1]);return '<circle class="wpDot" cx="'+xy[0]+'" cy="'+xy[1]+'" r="'+(4.5*zk).toFixed(2)+'" fill="#fff" stroke="'+col+'" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'}).join("");
   var o=ll(7,40); /* 東アフリカ */
   var od=$("#originDot"); od.setAttribute("cx",o[0]); od.setAttribute("cy",o[1]); od.setAttribute("r",(7*zk).toFixed(2));
 }
@@ -1149,20 +1151,39 @@ function deselectToGlobe(){
   startCloseToGlobe(g);
 }
 var animId=null;
-function stopAnim(){if(animId)cancelAnimationFrame(animId);animId=null;state.playing=false;$("#playBtn").textContent="▶ 再生";$("#movingDot").style.display="none"}
+var animRestore=null;
+function stopAnim(){if(animId)cancelAnimationFrame(animId);animId=null;state.playing=false;$("#playBtn").textContent="▶ 再生";$("#movingDot").style.display="none";
+  if(animRestore){animRestore.forEach(function(r){var el=document.getElementById(r.id);if(el)el.setAttribute("d",r.d)});animRestore=null;
+    document.querySelectorAll(".wpDot").forEach(function(c){c.style.display=""})}}
 function playAnim(){
   if(state.mode!=="flat"||!state.selected)return;
   if(state.playing){stopAnim();return}
   var path=document.getElementById("activePath"); if(!path)return;
-  var len=path.getTotalLength(); var dot=$("#movingDot"); dot.style.display="block"; dot.setAttribute("r",(6*(state.zoomK||1)).toFixed(2));
-  path.style.strokeDasharray=len; path.style.strokeDashoffset=len;
+  var path2=document.getElementById("activePath2");
+  var dot=$("#movingDot"); dot.style.display="block"; dot.setAttribute("r",(6*(state.zoomK||1)).toFixed(2));
+  /* 線・動く点・経由点・第2経路を同じ進行率で描く（dash方式は表示倍率でずれるため、経路そのものを切り取る） */
+  function sampler(el){if(!el)return null;var L=el.getTotalLength(),pts=[],N=240;
+    for(var i=0;i<=N;i++){var q=el.getPointAtLength(L*i/N);pts.push([q.x,q.y])}
+    return {el:el,len:L,pts:pts}}
+  var s1=sampler(path), s2=sampler(path2);
+  animRestore=[{id:"activePath",d:path.getAttribute("d")}];
+  if(path2)animRestore.push({id:"activePath2",d:path2.getAttribute("d")});
+  var wps=[].slice.call(document.querySelectorAll(".wpDot"));
+  var wpFrac=wps.map(function(c){var cx=+c.getAttribute("cx"),cy=+c.getAttribute("cy"),best=0,bd=1e18;
+    s1.pts.forEach(function(q,i){var dd=(q[0]-cx)*(q[0]-cx)+(q[1]-cy)*(q[1]-cy);if(dd<bd){bd=dd;best=i}});
+    return best/(s1.pts.length-1)});
+  function trim(sm,t){if(!sm)return;var n=Math.max(1,Math.floor((sm.pts.length-1)*t)),d="";
+    for(var i=0;i<=n;i++)d+=(i?"L":"M")+sm.pts[i][0].toFixed(1)+" "+sm.pts[i][1].toFixed(1);
+    sm.el.setAttribute("d",d)}
   state.playing=true; $("#playBtn").textContent="⏸ 止める";
-  var start=null, dur=Math.max(1600, len*3.2);
+  var start=null, dur=Math.max(1600, s1.len*3.2);
   function frame(ts){
     if(!start)start=ts; var t=Math.min(1,(ts-start)/dur);
-    path.style.strokeDashoffset=len*(1-t);
-    var pt=path.getPointAtLength(len*t); dot.setAttribute("cx",pt.x); dot.setAttribute("cy",pt.y);
-    if(t<1 && state.playing){animId=requestAnimationFrame(frame)} else {stopAnim(); path.style.strokeDasharray=path.dataset.dash?path.dataset.dash:"none"; path.style.strokeDashoffset=0}
+    trim(s1,t); trim(s2,t);
+    var idx=Math.min(s1.pts.length-1,Math.round((s1.pts.length-1)*t));
+    dot.setAttribute("cx",s1.pts[idx][0]); dot.setAttribute("cy",s1.pts[idx][1]);
+    wps.forEach(function(c,i){c.style.display=(wpFrac[i]<=t+0.001)?"":"none"});
+    if(t<1 && state.playing){animId=requestAnimationFrame(frame)} else {stopAnim()}
   }
   animId=requestAnimationFrame(frame);
 }

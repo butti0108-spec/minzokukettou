@@ -632,7 +632,7 @@ body.no-scroll{overflow:hidden}
           <use href="#movingDot" transform="translate(1000 0)"/>
         </svg>
         <canvas id="globeCanvas" aria-hidden="true"></canvas>
-        <button type="button" id="globeHint" style="display:none">民族をタップして検索 ― 押すと検索画面が開きます</button>
+        <button type="button" id="globeHint" style="display:none">地球を押すと検索画面が開きます</button>
         </div>
       </div>
       <p class="zoom-note" id="zoomNote">地図は指でも操作できます。2本の指を広げると拡大、つまむと縮小します。拡大した状態では、指で引っぱると表示位置を動かせます。「大きくする」「小さくする」のボタンや、マウスでも同じ操作ができます。</p>
@@ -960,7 +960,7 @@ function renderMap(){
 function renderDetail(){
   var g=GROUPS.find(function(x){return x.id===state.selected});
   if(!g){
-    $("#detailPanel").innerHTML='<div class="panel-head"><h2>選択中の民族</h2></div><div class="detail-body"><p style="font-size:15.5px;color:var(--ink2)">民族を選ぶと、ここに詳しいことが出ます。地球儀をタップするか、上の「民族を検索」を押して検索画面を開き、気になる民族を選んでください。</p></div>';
+    $("#detailPanel").innerHTML='<div class="panel-head"><h2>選択中の民族</h2></div><div class="detail-body"><p style="font-size:15.5px;color:var(--ink2)">民族を選ぶと、ここに詳しいことが出ます。地球を押すか、上の「民族を検索」を押して検索画面を開き、気になる民族を選んでください。</p></div>';
     $("#compareBox").innerHTML='<p style="font-size:15px;color:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)">民族を選ぶと、ここに歴史・遺伝・言語の3つの視点で比べた内容が出ます。</p>';
     return;
   }
@@ -1943,7 +1943,7 @@ function syncModeUI(){
   var ab=$("#allBtn"); if(ab)ab.disabled=!flat;
   var zn=$("#zoomNote");
   if(zn)zn.textContent=(state.mode==="globe")
-    ? "地球儀がゆっくり回っています。地球儀をタップすると検索画面が開き、民族を選ぶと地図が平らに開きます。"
+    ? "地球儀がゆっくり回っています。地球を押すと検索画面が開き、民族を選ぶと地図が平らに開きます。"
     : "「大きくする」「小さくする」で地図の大きさを変えられます。「画面いっぱいに広げる」を押すと、地図を画面全体に広げて見られます。マウスでは、地図を引っぱって動かすこともできます。別の民族を探すときは、上の「民族を検索」から検索画面を開けます。";
   var gc=$("#globeCanvas"); if(gc)gc.classList.toggle("clickable",state.mode==="globe");
   updateZoomBtns();
